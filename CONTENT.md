@@ -1,6 +1,6 @@
 # Zach Whalen
 
-**Associate Professor and Chair, Department of Communication and Digital Studies**
+**Professor and Chair, Department of Communication and Digital Studies**
 University of Mary Washington · 1301 College Avenue · Fredericksburg, VA 22401 · (540) 654-2355
 
 - Email: [zwhalen@umw.edu](mailto:zwhalen@umw.edu) / [zach.whalen@gmail.com](mailto:zach.whalen@gmail.com)
