@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZACH WHALEN // CMDS_TERMINAL</title>
+<meta name="description" content="Zach Whalen — Associate Professor & Chair, Communication and Digital Studies, University of Mary Washington. Digital media, computer-generated books, electronic literature.">
+<style>
+  /* ========================================================================
+     CYBERPUNK PORTFOLIO — too much animation, on purpose.
+     Self-contained: no external fonts, no libraries, no network.
+     ===================================================================== */
+
+  :root{
+    --bg:        #05060a;
+    --bg2:       #0a0e17;
+    --cyan:      #00fff9;
+    --magenta:   #ff00e5;
+    --yellow:    #f6ff00;
+    --green:     #00ff9d;
+    --ink:       #c7f7ff;
+    --dim:       #6d8a92;
+    --panel:     rgba(0, 20, 28, 0.55);
+    --grid:      rgba(0, 255, 249, 0.10);
+  }
+
+  *{ box-sizing:border-box; }
+
+  html{ scroll-behavior:smooth; }
+
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:'Courier New', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+    font-size:16px;
+    line-height:1.6;
+    overflow-x:hidden;
+    text-shadow:0 0 1px rgba(0,255,249,.25);
+  }
+
+  /* ---- animated neon grid background ---- */
+  .grid-bg{
+    position:fixed; inset:-50% -50% -50% -50%;
+    z-index:-3;
+    background-image:
+      linear-gradient(var(--grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size:44px 44px;
+    transform:perspective(420px) rotateX(58deg);
+    transform-origin:50% 0;
+    animation:gridrun 7s linear infinite;
+    opacity:.55;
+  }
+  @keyframes gridrun{ from{ background-position:0 0; } to{ background-position:0 44px; } }
+
+  /* ---- radial glow + drifting hue ---- */
+  .glow-bg{
+    position:fixed; inset:0; z-index:-2; pointer-events:none;
+    background:
+      radial-gradient(60vmax 60vmax at 15% 10%, rgba(255,0,229,.16), transparent 60%),
+      radial-gradient(70vmax 70vmax at 85% 90%, rgba(0,255,249,.16), transparent 60%);
+    animation:huedrift 14s ease-in-out infinite alternate;
+  }
+  @keyframes huedrift{ from{ filter:hue-rotate(0deg); } to{ filter:hue-rotate(50deg); } }
+
+  /* ---- CRT scanlines + rolling flicker ---- */
+  .scanlines{
+    position:fixed; inset:0; z-index:9998; pointer-events:none;
+    background:repeating-linear-gradient(
+      to bottom, rgba(0,0,0,0) 0, rgba(0,0,0,0) 2px,
+      rgba(0,0,0,.28) 3px, rgba(0,0,0,.28) 4px);
+    mix-blend-mode:multiply;
+    animation:flicker 5s infinite steps(60);
+  }
+  .scanlines::after{
+    content:""; position:absolute; left:0; right:0; height:28vh;
+    background:linear-gradient(rgba(0,255,249,.06), transparent);
+    animation:roll 6s linear infinite;
+  }
+  @keyframes roll{ from{ top:-30vh; } to{ top:110vh; } }
+  @keyframes flicker{
+    0%,19%,21%,23%,80%,100%{ opacity:.92; }
+    20%,22%{ opacity:.6; }
+    81%{ opacity:.75; }
+  }
+
+  /* ---- vignette ---- */
+  .vignette{
+    position:fixed; inset:0; z-index:9997; pointer-events:none;
+    box-shadow:inset 0 0 22vmax rgba(0,0,0,.85);
+  }
+
+  /* ========================== layout ========================== */
+  .wrap{ max-width:920px; margin:0 auto; padding:0 22px 14vh; position:relative; z-index:1; }
+
+  /* ---- top status bar ---- */
+  .statusbar{
+    position:sticky; top:0; z-index:50;
+    display:flex; gap:16px; flex-wrap:wrap; align-items:center;
+    font-size:.72rem; letter-spacing:.18em; text-transform:uppercase;
+    padding:8px 14px; margin:0 -22px 0;
+    color:var(--green);
+    background:linear-gradient(90deg, rgba(0,8,12,.9), rgba(0,18,24,.78));
+    border-bottom:1px solid rgba(0,255,157,.35);
+    backdrop-filter:blur(3px);
+  }
+  .statusbar .dot{
+    width:9px;height:9px;border-radius:50%;background:var(--green);
+    box-shadow:0 0 10px var(--green); animation:blink 1.1s steps(2) infinite;
+  }
+  .statusbar .sep{ color:var(--dim); }
+  .statusbar .clock{ margin-left:auto; color:var(--cyan); }
+  @keyframes blink{ 50%{ opacity:.15; } }
+
+  /* ============================ hero ============================ */
+  header.hero{
+    padding:13vh 0 7vh;
+    text-align:center;
+    border-bottom:1px dashed rgba(0,255,249,.25);
+  }
+  .kicker{
+    color:var(--magenta); letter-spacing:.42em; text-transform:uppercase;
+    font-size:.74rem; margin-bottom:1.4rem;
+    animation:hue 8s linear infinite;
+  }
+  @keyframes hue{ to{ filter:hue-rotate(360deg); } }
+
+  /* ---- the glitch name ---- */
+  .glitch{
+    position:relative;
+    font-size:clamp(2.6rem, 9vw, 6rem);
+    font-weight:bold; letter-spacing:.04em; line-height:1;
+    color:#fff;
+    text-shadow:0 0 14px rgba(0,255,249,.7), 0 0 38px rgba(0,255,249,.35);
+    animation:nudge 4.2s infinite;
+  }
+  @keyframes nudge{ 0%,92%,100%{ transform:translate(0,0); } 94%{ transform:translate(-2px,1px); } 96%{ transform:translate(2px,-1px); } }
+  .glitch::before, .glitch::after{
+    content:attr(data-text);
+    position:absolute; left:0; top:0; width:100%; overflow:hidden;
+  }
+  .glitch::before{ color:var(--magenta); z-index:-1; animation:glitchA 2.6s infinite linear alternate-reverse; }
+  .glitch::after{ color:var(--cyan); z-index:-2; animation:glitchB 1.9s infinite linear alternate-reverse; }
+  @keyframes glitchA{
+    0%{ clip-path:inset(8% 0 86% 0); transform:translate(-4px,-2px); }
+    20%{ clip-path:inset(78% 0 4% 0);  transform:translate(3px,1px); }
+    40%{ clip-path:inset(42% 0 40% 0); transform:translate(-3px,0); }
+    60%{ clip-path:inset(20% 0 66% 0); transform:translate(4px,2px); }
+    80%{ clip-path:inset(60% 0 22% 0); transform:translate(-2px,-1px); }
+    100%{ clip-path:inset(30% 0 50% 0); transform:translate(2px,1px); }
+  }
+  @keyframes glitchB{
+    0%{ clip-path:inset(70% 0 12% 0); transform:translate(4px,1px); }
+    25%{ clip-path:inset(10% 0 80% 0); transform:translate(-4px,-2px); }
+    50%{ clip-path:inset(48% 0 30% 0); transform:translate(3px,2px); }
+    75%{ clip-path:inset(24% 0 60% 0); transform:translate(-3px,1px); }
+    100%{ clip-path:inset(58% 0 18% 0); transform:translate(2px,-1px); }
+  }
+
+  .role{
+    margin:1.6rem 0 .4rem;
+    font-size:clamp(1rem,2.4vw,1.4rem);
+    color:var(--cyan);
+    min-height:1.6em;
+  }
+  .cursor{ display:inline-block; width:.6ch; background:var(--cyan); animation:blink 1s steps(2) infinite; color:transparent; }
+
+  .affil{ color:var(--dim); font-size:.95rem; }
+  .affil b{ color:var(--yellow); font-weight:normal; }
+
+  .tagline{
+    margin:2.4rem auto 0; max-width:680px;
+    color:var(--green); font-size:.92rem; letter-spacing:.06em;
+    border:1px solid rgba(0,255,157,.3); border-radius:4px;
+    padding:.7rem 1rem; background:rgba(0,20,16,.4);
+  }
+
+  /* ---- contact chips ---- */
+  .chips{ display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin-top:2.2rem; }
+  .chip{
+    text-decoration:none; color:var(--ink);
+    border:1px solid rgba(0,255,249,.4); border-radius:2px;
+    padding:.45rem .9rem; font-size:.8rem; letter-spacing:.08em;
+    background:var(--panel); position:relative; transition:.18s;
+  }
+  .chip:hover{ color:#000; background:var(--cyan); box-shadow:0 0 18px var(--cyan); transform:translateY(-2px); }
+
+  /* ========================= sections ========================= */
+  section{ padding:6vh 0 2vh; }
+  .reveal{ opacity:0; transform:translateY(40px) skewX(-3deg); transition:opacity .7s, transform .7s; }
+  .reveal.in{ opacity:1; transform:none; }
+
+  h2.head{
+    position:relative;
+    font-size:clamp(1.3rem,3.6vw,2rem); letter-spacing:.06em;
+    color:#fff; margin:0 0 1.6rem;
+    text-transform:uppercase;
+    text-shadow:0 0 10px rgba(255,0,229,.6);
+    animation:headglow 3.4s ease-in-out infinite;
+  }
+  @keyframes headglow{ 50%{ text-shadow:0 0 18px rgba(0,255,249,.85), 0 0 4px #fff; } }
+  h2.head::before{ content:"//"; color:var(--magenta); margin-right:.55ch; }
+  h2.head::after{
+    content:""; display:block; height:2px; margin-top:.7rem;
+    background:linear-gradient(90deg, var(--magenta), var(--cyan), transparent);
+    background-size:200% 100%; animation:slide 3s linear infinite;
+  }
+  @keyframes slide{ to{ background-position:200% 0; } }
+
+  /* ---- generic card / item ---- */
+  .card{
+    border:1px solid rgba(0,255,249,.18);
+    border-left:3px solid var(--magenta);
+    background:var(--panel);
+    padding:1rem 1.2rem; margin-bottom:1rem; border-radius:3px;
+    transition:.2s; position:relative; overflow:hidden;
+  }
+  .card::before{
+    content:""; position:absolute; inset:0; pointer-events:none;
+    background:linear-gradient(110deg, transparent 40%, rgba(0,255,249,.10) 50%, transparent 60%);
+    background-size:240% 100%; background-position:240% 0;
+    transition:background-position .6s;
+  }
+  .card:hover{ border-left-color:var(--cyan); transform:translateX(6px); box-shadow:-6px 0 22px rgba(0,255,249,.18); }
+  .card:hover::before{ background-position:-40% 0; }
+  .card .when{ color:var(--yellow); font-size:.78rem; letter-spacing:.05em; }
+  .card .what{ color:#fff; }
+  .card .who{ color:var(--dim); font-size:.86rem; }
+
+  .grouplabel{
+    color:var(--cyan); font-size:.78rem; letter-spacing:.22em; text-transform:uppercase;
+    margin:1.8rem 0 .8rem; padding-bottom:.3rem;
+    border-bottom:1px dotted rgba(0,255,249,.3);
+  }
+  .grouplabel::before{ content:"> "; color:var(--green); }
+
+  ul.list{ list-style:none; margin:0; padding:0; }
+  ul.list li{
+    position:relative; padding:.55rem 0 .55rem 1.4rem;
+    border-bottom:1px solid rgba(0,255,249,.08);
+  }
+  ul.list li::before{ content:"▸"; position:absolute; left:0; color:var(--magenta); transition:.2s; }
+  ul.list li:hover::before{ color:var(--cyan); transform:translateX(3px) scale(1.3); }
+  ul.list li .meta{ color:var(--dim); }
+  ul.list li cite{ color:var(--cyan); font-style:normal; }
+  ul.list li .yr{ color:var(--yellow); }
+
+  a.lnk{ color:var(--green); text-decoration:none; border-bottom:1px dotted var(--green); transition:.15s; word-break:break-word; }
+  a.lnk:hover{ color:#000; background:var(--green); box-shadow:0 0 12px var(--green); }
+
+  /* ---- project grid ---- */
+  .projects{ display:grid; grid-template-columns:repeat(auto-fill, minmax(250px,1fr)); gap:14px; }
+  .proj{
+    border:1px solid rgba(255,0,229,.3); background:var(--panel);
+    padding:1rem; border-radius:4px; transition:.25s; position:relative;
+  }
+  .proj:hover{ transform:translateY(-5px) rotate(-.4deg); box-shadow:0 10px 30px rgba(255,0,229,.25); border-color:var(--cyan); }
+  .proj h4{ margin:0 0 .4rem; color:var(--yellow); font-size:1rem; }
+  .proj p{ margin:0 0 .6rem; color:var(--dim); font-size:.85rem; }
+
+  /* ---- tag pills ---- */
+  .pills{ display:flex; flex-wrap:wrap; gap:8px; }
+  .pill{
+    border:1px solid var(--cyan); color:var(--cyan); background:rgba(0,255,249,.06);
+    padding:.3rem .7rem; font-size:.78rem; letter-spacing:.06em; border-radius:20px;
+    transition:.2s;
+  }
+  .pill:hover{ background:var(--cyan); color:#000; box-shadow:0 0 14px var(--cyan); }
+
+  /* ---- collapsible (long presentation list) ---- */
+  details{ border:1px solid rgba(0,255,249,.18); border-radius:3px; background:var(--panel); }
+  details summary{
+    cursor:pointer; padding:.8rem 1rem; color:var(--cyan); letter-spacing:.08em;
+    list-style:none; user-select:none;
+  }
+  details summary::-webkit-details-marker{ display:none; }
+  details summary::before{ content:"[+] "; color:var(--magenta); }
+  details[open] summary::before{ content:"[-] "; }
+  details .inner{ padding:0 1rem 1rem; }
+
+  /* ---- footer ---- */
+  footer{
+    margin-top:9vh; padding-top:3vh; text-align:center; color:var(--dim);
+    border-top:1px dashed rgba(0,255,249,.25); font-size:.8rem; letter-spacing:.1em;
+  }
+  footer .big{ color:var(--magenta); font-size:1rem; letter-spacing:.3em; }
+
+  /* ---- progress beam ---- */
+  #beam{ position:fixed; top:0; left:0; height:3px; width:0; z-index:9999;
+    background:linear-gradient(90deg, var(--magenta), var(--cyan), var(--green));
+    box-shadow:0 0 12px var(--cyan); }
+
+  /* ===== accessibility: calm it down (but keep it cyber) ===== */
+  @media (prefers-reduced-motion: reduce){
+    *{ animation-duration:.001ms !important; animation-iteration-count:1 !important; transition-duration:.05ms !important; }
+    .grid-bg, .glow-bg, .scanlines, .scanlines::after{ animation:none; }
+    .glitch::before, .glitch::after{ display:none; }
+    .reveal{ opacity:1; transform:none; }
+  }
+
+  @media (max-width:560px){
+    .statusbar{ font-size:.62rem; gap:9px; }
+    .statusbar .hideable{ display:none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="grid-bg"></div>
+<div class="glow-bg"></div>
+<div class="scanlines"></div>
+<div class="vignette"></div>
+<div id="beam"></div>
+
+<div class="wrap">
+
+  <!-- status bar -->
+  <div class="statusbar">
+    <span class="dot"></span>
+    <span>SYS_ONLINE</span>
+    <span class="sep">::</span>
+    <span class="hideable">USR/ZWHALEN</span>
+    <span class="sep hideable">::</span>
+    <span class="hideable">NODE/UMW.CMDS</span>
+    <span class="clock" id="clock">--:--:--</span>
+  </div>
+
+  <!-- ============ HERO ============ -->
+  <header class="hero">
+    <div class="kicker">// curriculum_vitae.exe loaded</div>
+    <h1 class="glitch" data-text="ZACH WHALEN">ZACH WHALEN</h1>
+    <p class="role"><span id="typed"></span><span class="cursor">_</span></p>
+    <p class="affil">
+      <b>Associate Professor &amp; Chair</b> · Department of Communication and Digital Studies<br>
+      University of Mary Washington · Fredericksburg, VA
+    </p>
+    <p class="tagline">
+      Digital media · visual rhetoric · video game studies · computer-generated books ·
+      electronic literature · twitter bots · the poetics of machines that write.
+    </p>
+    <div class="chips">
+      <a class="chip" href="mailto:zwhalen@umw.edu">✉ zwhalen@umw.edu</a>
+      <a class="chip" href="mailto:zach.whalen@gmail.com">✉ zach.whalen@gmail.com</a>
+      <a class="chip" href="http://www.zachwhalen.net" target="_blank" rel="noopener">⌘ zachwhalen.net</a>
+      <a class="chip" href="https://twitter.com/zachwhalen" target="_blank" rel="noopener">@ zachwhalen</a>
+      <a class="chip" href="tel:+15406542355">☎ (540) 654-2355</a>
+    </div>
+  </header>
+
+  <!-- ============ EXPERIENCE ============ -->
+  <section class="reveal">
+    <h2 class="head">Professional Experience</h2>
+    <div class="grouplabel">University of Mary Washington</div>
+    <div class="card"><div class="when">2024 — present</div><div class="what">Associate Professor &amp; Chair</div><div class="who">Department of Communication and Digital Studies</div></div>
+    <div class="card"><div class="when">2020 — present</div><div class="what">Associate Professor of Digital Studies</div><div class="who">Department of Communication and Digital Studies</div></div>
+    <div class="card"><div class="when">2014 — 2020</div><div class="what">Associate Professor of Digital Studies</div><div class="who">Department of English, Linguistics and Communication</div></div>
+    <div class="card"><div class="when">2015 — 2017</div><div class="what">Teaching, Technology, and Innovation Fellow</div></div>
+    <div class="card"><div class="when">2008 — 2014</div><div class="what">Assistant Professor of New Media</div><div class="who">Department of English, Linguistics and Communication</div></div>
+    <div class="grouplabel">University of Florida</div>
+    <div class="card"><div class="when">2002 — 2008</div><div class="what">Teaching Assistant</div><div class="who">Department of English</div></div>
+    <div class="card"><div class="when">2004 — 2008</div><div class="what">Alumni Doctoral Fellow</div></div>
+    <div class="card"><div class="when">2003 — 2008</div><div class="what">Image Lab Assistant</div><div class="who">CLAS Computing</div></div>
+    <div class="card"><div class="when">2004</div><div class="what">Research Assistant</div><div class="who">Comics Studies</div></div>
+  </section>
+
+  <!-- ============ EDUCATION ============ -->
+  <section class="reveal">
+    <h2 class="head">Education</h2>
+    <div class="card">
+      <div class="when">2008</div>
+      <div class="what">Ph.D. in English — University of Florida</div>
+      <div class="who">Focus: Digital Media / Visual Rhetoric, Video Game Studies<br>
+      Dissertation: <em>"The Videogame Text: Typography and Textuality."</em><br>
+      Directors: Dr. Donald Ault &amp; Dr. Terry Harpold</div>
+    </div>
+    <div class="card">
+      <div class="when">2004</div>
+      <div class="what">M.A. in English — University of Florida</div>
+      <div class="who">Focus: Digital Media Studies<br>
+      Thesis: <em>"Play Along: Video Game Music as Metaphor and Metonymy."</em><br>
+      Directors: Dr. J. Yellowlees Douglas, Dr. Donald Ault</div>
+    </div>
+    <div class="card">
+      <div class="when">2002</div>
+      <div class="what">B.A. in Philosophy, English; minor in Music — Carson-Newman College</div>
+      <div class="who">Honors Thesis: <em>"TheorySpace v2.03: Applications of Critical Theory in Hypertext Literature"</em><br>
+      Directors: Dr. Ernest Lee &amp; Dr. D. Brian Austin</div>
+    </div>
+  </section>
+
+  <!-- ============ AWARDS ============ -->
+  <section class="reveal">
+    <h2 class="head">Honors, Grants &amp; Awards</h2>
+    <ul class="list">
+      <li>UMW Faculty Sabbatical <span class="yr">— Fall 2023</span></li>
+      <li>ELC Department, Outstanding Mid-Career Faculty Award <span class="yr">— 2017</span></li>
+      <li>Teaching, Technology and Innovation Fellowship <span class="yr">— 2015–2017</span></li>
+      <li>CAS Summer Pedagogy Grant <span class="yr">— 2016</span></li>
+      <li>UMW Jepson Fellowship <span class="yr">— 2013–2014</span></li>
+      <li>Faculty Research Grant, UMW <span class="yr">— Summer 2009</span></li>
+      <li>Designated Travel Grant, TeachUMW <span class="yr">— 2009</span></li>
+      <li>Alumni Fellowship, University of Florida <span class="yr">— 2004–2008</span></li>
+      <li>Grinter Fellowship, University of Florida <span class="yr">— 2002–2004</span></li>
+      <li>Departmental Travel Awards (3), University of Florida <span class="yr">— 2002–2007</span></li>
+    </ul>
+  </section>
+
+  <!-- ============ PUBLICATIONS ============ -->
+  <section class="reveal">
+    <h2 class="head">Publications</h2>
+
+    <div class="grouplabel">Monograph</div>
+    <ul class="list">
+      <li><cite>Offset: A Poetics for Computer-Generated Books</cite> <span class="meta">(in progress)</span></li>
+    </ul>
+
+    <div class="grouplabel">Edited Collections</div>
+    <ul class="list">
+      <li><cite>Disability in Comic Books and Graphic Narratives.</cite> <span class="meta">Eds. Chris Foss, Jonathan W. Gray &amp; Zach Whalen. New York: Palgrave Macmillan, <span class="yr">2016</span>.</span></li>
+      <li><cite>Playing the Past: History and Nostalgia in Video Games.</cite> <span class="meta">Eds. Zach Whalen &amp; Laurie N. Taylor. Nashville: Vanderbilt University Press, <span class="yr">2008</span>.</span></li>
+    </ul>
+
+    <div class="grouplabel">Journal Articles</div>
+    <ul class="list">
+      <li>"'Any Means Necessary to Refuse Erasure by Algorithm:' Lillian-Yvonne Bertram's Travesty Generator." <span class="meta"><cite>Digital Humanities Quarterly</cite> 17:2 <span class="yr">(2023)</span>. <a class="lnk" href="http://digitalhumanities.org/dhq/vol/17/2/000707/000707.html" target="_blank" rel="noopener">link</a></span></li>
+      <li>"The 2020 Presidential Debate But Only the Parts Where Someone Breathes Loudly or Sighs." <span class="meta"><cite>Hyperrhiz: New Media Cultures</cite> 26 <span class="yr">(2023)</span>. <a class="lnk" href="http://hyperrhiz.io/hyperrhiz26/artist-statements/presidential-breathing.html" target="_blank" rel="noopener">link</a></span></li>
+      <li>"The Many Authors of The Several Houses of Brian, Spencer, Liam, Victoria, Brayden, Vincent, and Alex: Authorship, Agency, and Appropriation." <span class="meta"><cite>The Journal of Creative Writing Studies</cite> 4:1 <span class="yr">(2019)</span>. <a class="lnk" href="https://scholarworks.rit.edu/jcws/vol4/iss1/" target="_blank" rel="noopener">link</a></span></li>
+      <li>"Teaching with Objects: Individuating Media Archaeology in Digital Studies." <span class="meta"><cite>The Journal of Interactive Technology and Pedagogy</cite> 15 <span class="yr">(2019)</span>.</span></li>
+      <li>"Deviant Materialities: Reflective Surfaces and Hollow Bodies in CSI." <span class="meta"><cite>Refractory: a Journal of Entertainment Media</cite> 13 <span class="yr">(2008)</span>. <a class="lnk" href="http://blogs.arts.unimelb.edu.au/refractory/2008/05/24/deviant-materials-reflecting-surfaces-and-hollow-bodies-in-csi-zach-whalen/" target="_blank" rel="noopener">link</a></span></li>
+      <li>"Game Studies and Web 2.0: Finding an Audience Online." <span class="meta"><cite>Flow</cite>, UT Austin, Special Video Games Issue <span class="yr">(2007)</span>. <a class="lnk" href="http://flowtv.org/?p=51" target="_blank" rel="noopener">link</a></span></li>
+      <li>"Game/Genre: A critique of Generic Formulas in Video Games in the Context of 'The Real'." <span class="meta"><cite>Works and Days</cite> 22:43/44 <span class="yr">(2004)</span>: 289–303.</span></li>
+      <li>"Play Along: An Approach to Video Game Music." <span class="meta"><cite>Game Studies</cite>. <a class="lnk" href="http://www.gamestudies.org/0401/whalen/" target="_blank" rel="noopener">link</a></span></li>
+      <li>"Ludology — Who Gets to Play?" <span class="meta"><cite>M/C: A Journal of Media and Culture</cite> 7:2 <span class="yr">(2004)</span>. <a class="lnk" href="http://journal.media-culture.org.au/0403/08-ludology.php" target="_blank" rel="noopener">link</a></span></li>
+    </ul>
+
+    <div class="grouplabel">Book Chapters</div>
+    <ul class="list">
+      <li>"Repetition." <span class="meta"><cite>TextGenEd: An Introduction to Teaching with Text Generation Technology.</cite> Eds. Laquintano, Schnitzler &amp; Vee. The WAC Clearinghouse, <span class="yr">2023</span>. <a class="lnk" href="https://wac.colostate.edu/repository/collections/textgened/ethical-considerations/repetition/" target="_blank" rel="noopener">link</a></span></li>
+      <li>"From Feats of Clay to Narrative Prose/Thesis." <span class="meta"><cite>Disability in Comic Books and Graphic Narratives.</cite> Palgrave Macmillan, <span class="yr">2016</span>.</span></li>
+      <li>"Mainframe Games." <span class="meta"><cite>Encyclopedia of Video Games.</cite> Ed. Mark J.P. Wolf. Greenwood Press, <span class="yr">2013</span>.</span></li>
+      <li>"Channel F for Forgotten: The Video Entertainment System." <span class="meta"><cite>Before the Crash.</cite> Ed. Mark J.P. Wolf. Wayne State University Press, <span class="yr">2012</span>.</span></li>
+      <li>"Introduction to Playing the Past" (with Laurie N. Taylor). <span class="meta"><cite>Playing the Past: Video Games, History, and Memory.</cite> Vanderbilt UP, <span class="yr">2008</span>.</span></li>
+      <li>"Film Music vs. Game Music: The Case of Silent Hill." <span class="meta"><cite>Music, Sound and Multimedia.</cite> Ed. Jamie Sexton. Edinburgh UP, <span class="yr">2007</span>.</span></li>
+      <li>"Cruising in San Andreas: Ludic Space and Urban Aesthetics in Grand Theft Auto." <span class="meta"><cite>The Meaning and Culture of Grand Theft Auto.</cite> Ed. Nathan Garrelts. McFarland, <span class="yr">2006</span>.</span></li>
+    </ul>
+
+    <div class="grouplabel">Other Scholarly Writing</div>
+    <ul class="list">
+      <li>Review of <cite>Paper Electronic Literature</cite> by Richard Hughes Gibson. <span class="meta"><cite>Textual Cultures</cite> 16:1 <span class="yr">(2023)</span>. <a class="lnk" href="https://scholarworks.iu.edu/journals/index.php/textual/article/view/36114" target="_blank" rel="noopener">link</a></span></li>
+      <li>"Postword" to <cite>Golem</cite> by Nick Montfort. <span class="meta">Dead Alive, <span class="yr">2021</span>. <a class="lnk" href="https://deadalivemagazine.com/press/golem.html" target="_blank" rel="noopener">link</a></span></li>
+      <li>"Hardestest — Navigating Patterns in Super Hexagon." <span class="meta"><cite>Gamers with Glasses</cite>, <span class="yr">2020</span>. <a class="lnk" href="https://www.gamerswithglasses.com/features/hardestest-navigating-patterns-in-super-hexagon" target="_blank" rel="noopener">link</a></span></li>
+      <li>"Review of The Future was Here and Codename Revolution." <span class="meta"><cite>American Journal of Play</cite> 6:1 <span class="yr">(2013)</span>. <a class="lnk" href="http://www.journalofplay.org/issues/6/1/book-review/6-future-was-here-commodore-amiga-jimmy-maher" target="_blank" rel="noopener">link</a></span></li>
+      <li>"Created by Warren Robinnett." <span class="meta"><cite>In Media Res</cite>, <span class="yr">2013</span>. <a class="lnk" href="http://mediacommons.futureofthebook.org/imr/2013/08/09/created-warren-robinett" target="_blank" rel="noopener">link</a></span></li>
+      <li>"Mr. and Mrs. Beauchamp of Olympus Heights." <span class="meta"><cite>Play the Past</cite>, <span class="yr">2013</span>. <a class="lnk" href="http://www.playthepast.org/?p=3974" target="_blank" rel="noopener">link</a></span></li>
+      <li>"It Moves." <span class="meta"><cite>In Media Res</cite>, <span class="yr">2012</span>. <a class="lnk" href="http://mediacommons.futureofthebook.org/imr/2012/02/23/it-moves" target="_blank" rel="noopener">link</a></span></li>
+    </ul>
+  </section>
+
+  <!-- ============ DIGITAL PROJECTS ============ -->
+  <section class="reveal">
+    <h2 class="head">Digital Projects</h2>
+    <div class="projects">
+      <div class="proj"><h4>powers of belief</h4><p>Interactive digital poem (after Emmett Williams), Taper #13 (2024).</p><a class="lnk" href="https://taper.badquar.to/13/powers_of_belief.html" target="_blank" rel="noopener">open ↗</a></div>
+      <div class="proj"><h4>beauty and grace</h4><p>Interactive digital poem, Taper #11 (2023).</p><a class="lnk" href="https://taper.badquar.to/11/beauty_and_grace.html" target="_blank" rel="noopener">open ↗</a></div>
+      <div class="proj"><h4>pent: house</h4><p>Digital concrete poem for a pandemic-themed Taper (2020).</p><a class="lnk" href="https://taper.badquar.to/5/pent_house.html" target="_blank" rel="noopener">open ↗</a></div>
+      <div class="proj"><h4>TriMoji</h4><p>Concrete poem remixing emoji graphics &amp; their text descriptions, Taper #3 (2019).</p><a class="lnk" href="https://taper.badquar.to/3/trimoji.html" target="_blank" rel="noopener">open ↗</a></div>
+      <div class="proj"><h4>The Several Houses…</h4><p>NaNoGenMo 2017 — an 800-page children's book generated from ConceptNet.io data.</p></div>
+      <div class="proj"><h4>SSBot</h4><p>Google Apps Script tool that lets anyone build a Twitter bot from a spreadsheet.</p><a class="lnk" href="http://zachwhalen.github.io/ssbot" target="_blank" rel="noopener">open ↗</a></div>
+      <div class="proj"><h4>An Arthrogram</h4><p>Perl-authored book generating every permutation of a 3×3 comic panel grid.</p></div>
+      <div class="proj"><h4>IMJ</h4><p>Image Macronanalysis with Javascript — visualizations from large image sets.</p><a class="lnk" href="http://zachwhalen.net/pg/imj/" target="_blank" rel="noopener">open ↗</a></div>
+      <div class="proj"><h4>AMillionBluePages.net</h4><p>Archive of fan responses &amp; remixes for all 734 pages of <em>House of Leaves</em>.</p></div>
+      <div class="proj"><h4>…and more</h4><p>Twitter bots, odd videos, and other experiments.</p><a class="lnk" href="http://www.zachwhalen.net/projects" target="_blank" rel="noopener">all projects ↗</a></div>
+    </div>
+  </section>
+
+  <!-- ============ TALKS ============ -->
+  <section class="reveal">
+    <h2 class="head">Conferences &amp; Presentations</h2>
+
+    <div class="grouplabel">Invited Lectures</div>
+    <ul class="list">
+      <li>"Data Poetics, Computational Literature, and the Medium of Books." <span class="meta">UMW Social Research Colloquium <span class="yr">— 2024</span></span></li>
+      <li>"ChatGPT is not a Tool." <span class="meta">UMW Faculty Pedagogy Colloquium <span class="yr">— 2023</span></span></li>
+      <li>"Workshop on Computer-Generated Books." <span class="meta">If, Then; Univ. of Pittsburgh; Northeastern Univ. <span class="yr">— 2021–2022</span></span></li>
+      <li>"game(text): videogames and textual aesthetics." <span class="meta">Virginia Tech CDDC <span class="yr">— 2010</span></span></li>
+      <li>"The Videogame Text." <span class="meta">MITH Digital Dialogues, Univ. of Maryland <span class="yr">— 2009</span></span></li>
+    </ul>
+
+    <details>
+      <summary>Conference Presentations — 50+ talks, 2004–2025 (expand)</summary>
+      <div class="inner">
+      <ul class="list">
+        <li>"Tiny, Solar, and Bespoke. Operationalizing the edges of generative AI." <span class="meta">MLA <span class="yr">— 2025</span>, New Orleans</span></li>
+        <li>"Data Bookification: Image, Place, Event." <span class="meta">ELO <span class="yr">— 2024</span>, Online</span></li>
+        <li>"Wilderness Walk: Computational Literary Approaches to the Digital Environmental Humanities." <span class="meta">Keystone DH <span class="yr">— 2024</span>, Erie PA</span></li>
+        <li>"Data Poetics, Computational Literature, and the Medium of Books." <span class="meta">NeMLA <span class="yr">— 2024</span>, Boston</span></li>
+        <li>"The Second Book Ever Written by a Computer (has not yet been written)." <span class="meta">MLA <span class="yr">— 2024</span>, Philadelphia</span></li>
+        <li>"Formal Fakery: High Entropy Essays from the Pomo Generator to ChatGPT." <span class="meta">ELO <span class="yr">— 2023</span>, Coimbra/Online</span></li>
+        <li>"The Incommensurability of Computer-Generated Comics." <span class="meta">SLSA <span class="yr">— 2022</span>, West Lafayette IN</span></li>
+        <li>"Can a Computer-Generated Book Matter?: NaNoGenMo as Critical Media Art." <span class="meta">ELO <span class="yr">— 2022</span>, Online</span></li>
+        <li>"Reading Energy Crisis Poems." <span class="meta">SLSA <span class="yr">— 2021</span>, Online</span></li>
+        <li>"The 2020 Presidential Debate But Only The Parts Where Someone Breathes Loudly Or Sighs." <span class="meta">iDMAa "Broken Media" <span class="yr">— 2021</span></span></li>
+        <li>"The Generated Word: Metaphoric, Metonymic, and Operationalist." <span class="meta">ELO <span class="yr">— 2021</span>, Online</span></li>
+        <li>"Digitally Intensive Across Disciplines." <span class="meta">UMW Faculty Academy <span class="yr">— 2021</span></span></li>
+        <li>"From 'Digital Humanities' to 'Digital Studies' or 'Tactical Interdisciplinarity'." <span class="meta">ACH <span class="yr">— 2019</span>, Pittsburgh</span></li>
+        <li>"NaNoGenMoCat: A Database of Computer Generated Novels." <span class="meta">ELO <span class="yr">— 2019</span>, Cork</span></li>
+        <li>"DGST101.net: The Un-Textbook." <span class="meta">Computers and Writing <span class="yr">— 2019</span>, East Lansing</span></li>
+        <li>"Against Blogging." <span class="meta">Domains <span class="yr">— 2019</span>, Durham NC</span></li>
+        <li>"Computers Reading Computers' Writing." <span class="meta">ELO <span class="yr">— 2018</span>, Montreal</span></li>
+        <li>"The Physical Spaces of Digital Media." <span class="meta">Computers and Writing <span class="yr">— 2018</span>, Fairfax</span></li>
+        <li>"Ethical Open Pedagogy." <span class="meta">MLA <span class="yr">— 2018</span>, New York</span></li>
+        <li>"Response: Curating Digital Pedagogy in the Humanities." <span class="meta">MLA <span class="yr">— 2017</span>, Philadelphia</span></li>
+        <li>"Open Pedagogies: Levels of Learning, Support, and Community" (with Lee Skallerup-Bessette). <span class="meta">Open Education <span class="yr">— 2016</span>, Richmond</span></li>
+        <li>"Twitter Bots, Operational Aesthetics &amp; Dark UI." <span class="meta">ELO <span class="yr">— 2016</span>, Victoria BC</span></li>
+        <li>"Cat Facts, Animated GIFs, and Digital Community." <span class="meta">UMW Faculty Gathering <span class="yr">— 2016</span></span></li>
+        <li>"What Video Game History says about New Media Futures." <span class="meta">UMW Digital Scholarship Colloquium <span class="yr">— 2015</span></span></li>
+        <li>"Airstream Futures." <span class="meta">MLA <span class="yr">— 2015</span>, Vancouver</span></li>
+        <li>"Protest Bots." <span class="meta">Bot Summit <span class="yr">— 2014</span>, Online</span></li>
+        <li>"Artistic and Literary Bots in Social Media." <span class="meta">ELO <span class="yr">— 2014</span>, Milwaukee</span></li>
+        <li>"Lexia to Perplexia (2000–2013)." <span class="meta">MLA <span class="yr">— 2014</span>, Chicago</span></li>
+        <li>"_ebooks, Typography, and Twitter Art." <span class="meta">MLA <span class="yr">— 2014</span>, Chicago</span></li>
+        <li>"Videogame Typography and its Antecedents." <span class="meta">Society for Textual Scholarship <span class="yr">— 2013</span></span></li>
+        <li>"OCR and the Vestigial Aesthetics of Machine Vision." <span class="meta">MLA <span class="yr">— 2013</span>, Boston</span></li>
+        <li>"A Counterfactual Historiography of Three Game Platforms." <span class="meta">SLSA <span class="yr">— 2012</span>, Milwaukee</span></li>
+        <li>"From Digital Storytelling to Electronic Literature." <span class="meta">UMW Faculty Academy <span class="yr">— 2012</span></span></li>
+        <li>"'//create magnetic children': Game Code as Critical Paratext." <span class="meta">SCMS <span class="yr">— 2012</span>, Boston</span></li>
+        <li>"Close Enough." <span class="meta">MLA <span class="yr">— 2012</span>, Seattle</span></li>
+        <li>"Alternate Reality Games, Transmedia Textuality, and the Immaterial Archive." <span class="meta">MLA <span class="yr">— 2011</span>, Los Angeles</span></li>
+        <li>"Is Digital Scholarship Really Scholarship?" <span class="meta">UMW Faculty Academy <span class="yr">— 2010</span></span></li>
+        <li>"Zork and the Videogame Canon, or, a Program for Videogame Pedagogy." <span class="meta">SCMS <span class="yr">— 2010</span>, Los Angeles</span></li>
+        <li>"Alternate Reality Games and Futures of Textuality." <span class="meta">Florida Digital Assembly <span class="yr">— 2010</span></span></li>
+        <li>"How I use Drupal to roll my own." <span class="meta">UMW Faculty Academy <span class="yr">— 2009</span></span></li>
+        <li>"Altering Reality: Teaching with and about ARGs." <span class="meta">UMW Faculty Academy <span class="yr">— 2009</span></span></li>
+        <li>"Ideology and Discourse in Videogame Co[ntext]de." <span class="meta">Southern American Studies Assoc. <span class="yr">— 2009</span></span></li>
+        <li>"An Archaeology of the Videogame Image." <span class="meta">SCMS <span class="yr">— 2008</span>, Philadelphia</span></li>
+        <li>"Quest for Saddam / Quest for Bush: Fantastic Abstractions in Videogame Rhetoric." <span class="meta">UF EGO Conf. <span class="yr">— 2007</span></span></li>
+        <li>"Heads-Up Display: Text in the Videogame Interface." <span class="meta">SCMS <span class="yr">— 2007</span>, Chicago</span></li>
+        <li>"Lost in Emulation: World of Difference in Videogame Typography." <span class="meta">UF Game Studies Conf. <span class="yr">— 2007</span></span></li>
+        <li>"Bodies and/as/of Evidence: CSI: Dark Motives and Uncanny Doubles." <span class="meta">PCAS/ACAS <span class="yr">— 2005</span>, Jacksonville</span></li>
+        <li>"Reading as Cryptography." <span class="meta">IAWIS/AIERTI Word &amp; Image Studies <span class="yr">— 2005</span>, Philadelphia</span></li>
+        <li>"House of Leaves and Digital Ontology." <span class="meta">KSU Cultural Studies Conf. <span class="yr">— 2005</span>, Manhattan KS</span></li>
+        <li>"Playing with the Past: Structural Pastiche and Visual Nostalgia." <span class="meta">UF Conference on Comics <span class="yr">— 2004</span></span></li>
+        <li>"Survival Horror Stories: Musical and Aural Landscapes." <span class="meta">Narr@tive, UCLA <span class="yr">— 2004</span></span></li>
+      </ul>
+      </div>
+    </details>
+  </section>
+
+  <!-- ============ SERVICE ============ -->
+  <section class="reveal">
+    <h2 class="head">Service &amp; Appointments</h2>
+
+    <div class="grouplabel">Professional Service &amp; Appointments</div>
+    <ul class="list">
+      <li>Electronic Literature Collection, Volume 5 — <span class="meta">Lead Editor <span class="yr">— 2025–present</span></span></li>
+      <li>Electronic Literature Organization — <span class="meta">Board Member <span class="yr">— 2025–present</span></span></li>
+      <li>If, Then: Technology and Poetics — <span class="meta">Community Advisory Board <span class="yr">— 2024–present</span></span></li>
+      <li>Gameology.org — <span class="meta">Editor <span class="yr">— 2004–present</span></span></li>
+      <li>ImageTexT: Interdisciplinary Comics Studies — <span class="meta">Production Consultant <span class="yr">— 2008–present</span>; Production Editor <span class="yr">2007–2008</span></span></li>
+      <li>MLA Committee on Information Technology <span class="yr">— 2015–2017</span></li>
+      <li>NEH Office of Digital Humanities — <span class="meta">review panelist <span class="yr">— 2012, 2016, 2018</span></span></li>
+      <li>MIT Press — <span class="meta">proposal &amp; manuscript peer reviewer <span class="yr">— 2010–2012, 2015, 2023, 2024</span></span></li>
+      <li>Peer review &amp; manuscript review for: <span class="meta">DHQ, ROMChip, Amherst College Press, The Programming Historian, JITP, Polity, Digital Literary Studies, Univ. of Minnesota Press, Routledge, SSHRC Canada, Games and Culture, Game Studies, Journal of Canadian Film Studies, Journal of Communication Inquiry.</span></li>
+    </ul>
+
+    <div class="grouplabel">Institutional Service · University of Mary Washington</div>
+    <ul class="list">
+      <li>Faculty Writing Group Co-Coordinator <span class="yr">— 2022–present</span></li>
+      <li>Honors Advisory Committee <span class="yr">— 2024–present</span></li>
+      <li>CMDS Search Committee Chair <span class="yr">— 2022</span></li>
+      <li>Digital Intensive Committee <span class="yr">— 2019–2022</span> &amp; Working Group <span class="yr">2019</span></li>
+      <li>University Curriculum Committee <span class="yr">— 2019–20</span></li>
+      <li>CAS Curriculum Committee <span class="yr">— 2017–20</span> (Chair, 2019–20)</li>
+      <li>ELC Faculty Senator <span class="yr">— 2014–15</span>; Assessment Coordinator <span class="yr">2013–present</span>; Secretary <span class="yr">2011–2012</span></li>
+      <li>Academic Affairs Committee Secretary <span class="yr">— 2011–2013</span></li>
+      <li>ELC Outcomes &amp; Assessment Committee <span class="yr">— 2009–2013</span>; Events Committee <span class="yr">2008–2009</span></li>
+    </ul>
+
+    <div class="grouplabel">Professional Memberships</div>
+    <div class="pills">
+      <span class="pill">Modern Language Association</span>
+      <span class="pill">Electronic Literature Organization</span>
+      <span class="pill">iDMAa</span>
+    </div>
+  </section>
+
+  <!-- ============ FOOTER ============ -->
+  <footer>
+    <p class="big">REFERENCES :: AVAILABLE_UPON_REQUEST</p>
+    <p>// end of transmission — Zach Whalen, CMDS, University of Mary Washington //</p>
+    <p style="color:#3a4a4f">rendered from <code>CONTENT.md</code> · no humans were de-pixelated in the making of this CV</p>
+  </footer>
+
+</div>
+
+<script>
+  /* ---- live clock in status bar ---- */
+  (function(){
+    var el = document.getElementById('clock');
+    function tick(){
+      var d = new Date();
+      var p = function(n){ return String(n).padStart(2,'0'); };
+      el.textContent = p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds());
+    }
+    tick(); setInterval(tick, 1000);
+  })();
+
+  /* ---- typewriter for the role line, looping through phrases ---- */
+  (function(){
+    var target = document.getElementById('typed');
+    var phrases = [
+      'Associate Professor & Chair, Communication and Digital Studies',
+      'Scholar of computer-generated books',
+      'Maker of twitter bots & generated poems',
+      'Video game studies // visual rhetoric',
+      'University of Mary Washington'
+    ];
+    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce){ target.textContent = phrases[0]; return; }
+    var pi = 0, ci = 0, deleting = false;
+    function step(){
+      var word = phrases[pi];
+      target.textContent = word.slice(0, ci);
+      if (!deleting){
+        if (ci < word.length){ ci++; setTimeout(step, 38 + Math.random()*45); }
+        else { deleting = true; setTimeout(step, 1700); }
+      } else {
+        if (ci > 0){ ci--; setTimeout(step, 22); }
+        else { deleting = false; pi = (pi+1) % phrases.length; setTimeout(step, 320); }
+      }
+    }
+    step();
+  })();
+
+  /* ---- scroll-reveal sections ---- */
+  (function(){
+    var items = document.querySelectorAll('.reveal');
+    if (!('IntersectionObserver' in window)){
+      items.forEach(function(i){ i.classList.add('in'); }); return;
+    }
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if (e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); }
+      });
+    }, { threshold:0.12 });
+    items.forEach(function(i){ io.observe(i); });
+  })();
+
+  /* ---- top progress beam ---- */
+  (function(){
+    var beam = document.getElementById('beam');
+    function upd(){
+      var h = document.documentElement;
+      var max = h.scrollHeight - h.clientHeight;
+      beam.style.width = (max > 0 ? (h.scrollTop / max * 100) : 0) + '%';
+    }
+    window.addEventListener('scroll', upd, { passive:true });
+    window.addEventListener('resize', upd); upd();
+  })();
+
+  /* ---- occasional glitch burst on the name ---- */
+  (function(){
+    var name = document.querySelector('.glitch');
+    if (!name || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    setInterval(function(){
+      name.style.transform = 'translate(' + (Math.random()*6-3) + 'px,' + (Math.random()*4-2) + 'px) skewX(' + (Math.random()*4-2) + 'deg)';
+      setTimeout(function(){ name.style.transform = ''; }, 90);
+    }, 2600);
+  })();
+</script>
+</body>
+</html>
